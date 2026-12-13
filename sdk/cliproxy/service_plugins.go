@@ -371,6 +371,9 @@ func (s *Service) registerModelRefreshCallback() {
 					providerSet["commandcode"] = true
 					providerSet["command-code"] = true
 					providerSet["command_code"] = true
+				case "deepai", "deepai-code":
+					providerSet["deepai"] = true
+					providerSet["deepai-code"] = true
 				}
 			}
 		}

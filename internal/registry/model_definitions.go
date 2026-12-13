@@ -485,6 +485,8 @@ func staticModelDefinitionsByChannel(channel string) []*ModelInfo {
 		return data.Meta
 	case "commandcode", "command-code", "command_code":
 		return GetCommandCodeModels()
+	case "deepai", "deepai-code":
+		return GetDeepAIModels()
 	default:
 		return nil
 	}
@@ -563,6 +565,7 @@ func lookupStaticModelInfo(modelID string, additionalCatalog []*ModelInfo) *Mode
 		data.Copilot,
 		GetCursorModels(),
 		GetCommandCodeModels(),
+		GetDeepAIModels(),
 		// Keep the existing lookup order for bare IDs shared with independent catalogs.
 		additionalCatalog,
 	} {

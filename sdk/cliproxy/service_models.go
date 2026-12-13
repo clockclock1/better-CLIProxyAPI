@@ -217,6 +217,8 @@ func (s *Service) registerModelsForAuthWithConfigAndCache(ctx context.Context, c
 		}
 	case "commandcode", "command-code", "command_code":
 		models = registry.GetCommandCodeModels()
+	case "deepai", "deepai-code":
+		models = registry.GetDeepAIModels()
 	default:
 		// Handle OpenAI-compatibility providers by name using config
 		if cfg != nil {

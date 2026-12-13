@@ -31,6 +31,7 @@ func newDefaultAuthManager() *sdkAuth.Manager {
 		sdkAuth.NewDevinAuthenticator(),
 		sdkAuth.NewMetaAuthenticator(),
 		sdkAuth.NewCommandCodeAuthenticator(),
+		sdkAuth.NewDeepAIAuthenticator(),
 	)
 }
 

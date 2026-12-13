@@ -19,6 +19,8 @@ func init() {
 	registerRefreshLead("meta", func() Authenticator { return NewMetaAuthenticator() })
 	registerRefreshLead("commandcode", func() Authenticator { return NewCommandCodeAuthenticator() })
 	registerRefreshLead("command-code", func() Authenticator { return NewCommandCodeAuthenticator() })
+	registerRefreshLead("deepai", func() Authenticator { return NewDeepAIAuthenticator() })
+	registerRefreshLead("deepai-code", func() Authenticator { return NewDeepAIAuthenticator() })
 }
 
 func registerRefreshLead(provider string, factory func() Authenticator) {

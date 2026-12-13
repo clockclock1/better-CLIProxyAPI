@@ -313,6 +313,7 @@ func baselineExecutorAuths() []*coreauth.Auth {
 		"cursor",
 		"meta",
 		"commandcode",
+		"deepai",
 		"openai-compatibility",
 	}
 	auths := make([]*coreauth.Auth, 0, len(providers))
@@ -436,6 +437,8 @@ func (s *Service) registerExecutorForAuth(a *coreauth.Auth, forceReplace bool) {
 		s.registerExecutor(executor.NewMetaExecutor(cfg))
 	case "commandcode", "command-code", "command_code":
 		s.registerExecutor(executor.NewCommandCodeExecutor(cfg))
+	case "deepai", "deepai-code":
+		s.registerExecutor(executor.NewDeepAIExecutor(cfg))
 	default:
 		providerKey := strings.ToLower(strings.TrimSpace(a.Provider))
 		if providerKey == "" {

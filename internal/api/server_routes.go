@@ -293,11 +293,43 @@ func (s *Server) setupRoutes() {
 		c.String(http.StatusOK, oauthCallbackSuccessHTML)
 	}
 
+	deepAICallbackHandler := func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
+		payload := &managementHandlers.DeepAICallbackPayload{
+			Code:      strings.TrimSpace(c.Query("code")),
+			State:     strings.TrimSpace(c.Query("state")),
+			Error:     strings.TrimSpace(c.Query("error")),
+			ErrorDesc: strings.TrimSpace(c.Query("error_description")),
+		}
+		if payload.Code == "" && payload.Error == "" && c.Request.Method == http.MethodPost {
+			_ = c.ShouldBindJSON(payload)
+		}
+		if payload.Code == "" && payload.Error == "" {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "code or error is required"})
+			return
+		}
+		cfg := s.getConfig()
+		authDir := ""
+		if cfg != nil {
+			authDir = cfg.AuthDir
+		}
+		if _, errWrite := managementHandlers.WriteDeepAIOAuthCallbackFile(authDir, payload.State, payload); errWrite != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "invalid or expired OAuth callback"})
+			return
+		}
+		c.Header("Content-Type", "text/html; charset=utf-8")
+		c.String(http.StatusOK, oauthCallbackSuccessHTML)
+	}
+
 	s.engine.GET("/callback", devinCallbackHandler)
 	s.engine.POST("/callback", commandCodeCallbackHandler)
 	s.engine.GET("/devin/callback", devinCallbackHandler)
 	s.engine.GET("/commandcode/callback", commandCodeCallbackHandler)
 	s.engine.POST("/commandcode/callback", commandCodeCallbackHandler)
+	s.engine.GET("/deepai/callback", deepAICallbackHandler)
+	s.engine.POST("/deepai/callback", deepAICallbackHandler)
+	// DeepAI desktop_auth redirects to /auth-callback on the configured port.
+	s.engine.GET("/auth-callback", deepAICallbackHandler)
 
 	// Management routes are registered lazily by registerManagementRoutes when a secret is configured.
 }

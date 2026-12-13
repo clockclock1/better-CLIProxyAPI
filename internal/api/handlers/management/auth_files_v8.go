@@ -423,6 +423,8 @@ func (h *Handler) StartOAuthV8(c *gin.Context) {
 		h.RequestMetaToken(c)
 	case "commandcode", "command-code", "command_code":
 		h.RequestCommandCodeToken(c)
+	case "deepai", "deepai-code":
+		h.RequestDeepAIToken(c)
 	default:
 		if !h.ServePluginAuthURL(c) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "provider_not_found"})
@@ -540,6 +542,8 @@ func (h *Handler) ImportOAuthV8(c *gin.Context) {
 		h.ImportVertexCredential(c)
 	case "commandcode", "command-code", "command_code":
 		h.ImportCommandCodeAPIKey(c)
+	case "deepai", "deepai-code":
+		h.ImportDeepAIAPIKey(c)
 	default:
 		c.JSON(http.StatusNotFound, gin.H{"error": "provider_not_found"})
 	}

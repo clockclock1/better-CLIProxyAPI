@@ -1,0 +1,41 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "deepai/glm-5.3-flash",
+      "object": "model",
+      "created": 1765000000,
+      "owned_by": "deepai",
+      "name": "GLM-5.3 Flash",
+      "context_length": 1048576,
+      "supported_endpoints": ["/chat/completions"]
+    },
+    {
+      "id": "deepai/deepseek-v4.1-flash",
+      "object": "model",
+      "created": 1765000000,
+      "owned_by": "deepai",
+      "name": "DeepSeek V4.1 Flash",
+      "context_length": 1000000,
+      "supported_endpoints": ["/chat/completions"]
+    },
+    {
+      "id": "deepai/deepseek-v4.1-flash-fast",
+      "object": "model",
+      "created": 1765000000,
+      "owned_by": "deepai",
+      "name": "DeepSeek V4.1 Flash Fast",
+      "context_length": 1000000,
+      "supported_endpoints": ["/chat/completions"]
+    },
+    {
+      "id": "deepai/minimax-m3",
+      "object": "model",
+      "created": 1765000000,
+      "owned_by": "deepai",
+      "name": "MiniMax M3",
+      "context_length": 1000000,
+      "supported_endpoints": ["/chat/completions"]
+    }
+  ]
+}

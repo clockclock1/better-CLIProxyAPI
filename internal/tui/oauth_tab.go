@@ -30,6 +30,7 @@ var oauthProviders = []oauthProvider{
 	{"xAI", "xai-auth-url", "⬛", true},
 	{"Meta", "meta-auth-url", "🔵", true},
 	{"Command Code", "commandcode-auth-url", "🟩", false},
+	{"DeepAI", "deepai-auth-url", "🟦", false},
 }
 
 // oauthTabModel handles OAuth login flows.
@@ -376,6 +377,9 @@ func (m oauthTabModel) submitCallback(callbackURL string) tea.Cmd {
 					providerKey = oauthV8Provider[p.apiPath]
 					if providerKey == "" && p.apiPath == "commandcode-auth-url" {
 						providerKey = "commandcode"
+					}
+					if providerKey == "" && p.apiPath == "deepai-auth-url" {
+						providerKey = "deepai"
 					}
 					break
 				}

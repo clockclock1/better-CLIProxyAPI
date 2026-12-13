@@ -198,6 +198,8 @@ func (s *Server) registerManagementRoutes() {
 		mgmt.GET("/meta-auth-url", s.mgmt.RequestMetaToken)
 		mgmt.GET("/commandcode-auth-url", s.mgmt.RequestCommandCodeToken)
 		mgmt.POST("/commandcode-import", s.mgmt.ImportCommandCodeAPIKey)
+		mgmt.GET("/deepai-auth-url", s.mgmt.RequestDeepAIToken)
+		mgmt.POST("/deepai-import", s.mgmt.ImportDeepAIAPIKey)
 		mgmt.GET("/get-auth-status", s.mgmt.GetAuthStatus)
 		mgmt.DELETE("/oauth-session", s.mgmt.CancelAuthSession)
 	}
@@ -346,5 +348,5 @@ func (s *Server) serveManagementControlPanel(c *gin.Context) {
 	}
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.Header("Cache-Control", "no-store")
-	c.Data(http.StatusOK, "text/html; charset=utf-8", patchManagementHTMLForCommandCode(raw))
+	c.Data(http.StatusOK, "text/html; charset=utf-8", patchManagementHTMLForDeepAI(patchManagementHTMLForCommandCode(raw)))
 }

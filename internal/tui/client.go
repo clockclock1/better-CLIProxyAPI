@@ -1060,6 +1060,7 @@ var oauthV8Provider = map[string]string{
 	"devin-auth-url":        "devin",
 	"meta-auth-url":         "meta",
 	"commandcode-auth-url":  "commandcode",
+	"deepai-auth-url":       "deepai",
 }
 
 // StartOAuthFlow begins an OAuth login for the given provider. It prefers the

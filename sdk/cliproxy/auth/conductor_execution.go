@@ -1060,6 +1060,8 @@ func requestToFormat(provider string, executor ProviderExecutor, req cliproxyexe
 		return sdktranslator.FormatInteractions
 	case "commandcode", "command-code", "command_code":
 		return sdktranslator.FormatOpenAI
+	case "deepai", "deepai-code":
+		return sdktranslator.FormatOpenAI
 	default:
 		return sdktranslator.FormatOpenAI
 	}
