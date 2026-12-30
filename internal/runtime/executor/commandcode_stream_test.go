@@ -74,6 +74,20 @@ func TestCommandCodeCLIStreamToolArguments(t *testing.T) {
 			start("edit-1", "edit"), {"type": "tool-input-delta", "delta": string(editJSON)},
 			complete("edit-1", "edit", editInput), complete("read-2", "read", readInput),
 		}},
+		{"call_id_alias_fields", []map[string]any{
+			{"type": "tool-input-start", "callId": "edit-1", "toolName": "edit"},
+			{"type": "tool-input-delta", "callId": "edit-1", "delta": string(editJSON)},
+			{"type": "tool-call", "callId": "edit-1", "toolName": "edit", "input": editInput},
+			{"type": "tool-input-start", "tool_call_id": "read-2", "name": "read"},
+			{"type": "tool-input-delta", "tool_call_id": "read-2", "argsTextDelta": string(readJSON)},
+			{"type": "tool-call", "tool_call_id": "read-2", "name": "read", "input": readInput},
+		}},
+		{"anonymous_delta_disambiguated_by_tool_name", []map[string]any{
+			start("edit-1", "edit"), start("read-2", "read"),
+			{"type": "tool-input-delta", "toolName": "edit", "delta": string(editJSON)},
+			{"type": "tool-input-delta", "toolName": "read", "delta": string(readJSON)},
+			complete("edit-1", "edit", editInput), complete("read-2", "read", readInput),
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -147,6 +161,14 @@ func TestCommandCodeCLIStreamRejectsIncompleteToolInput(t *testing.T) {
 			events: `{"type":"tool-input-start","id":"edit-1","toolName":"edit"}
 {"type":"tool-input-start","id":"read-2","toolName":"read"}
 {"type":"tool-input-delta","delta":"{}"}
+`,
+			wantError: "ambiguous tool input",
+		},
+		{
+			name: "ambiguous_same_tool_name_without_id",
+			events: `{"type":"tool-input-start","id":"edit-1","toolName":"edit"}
+{"type":"tool-input-start","id":"edit-2","toolName":"edit"}
+{"type":"tool-input-delta","toolName":"edit","delta":"{}"}
 `,
 			wantError: "ambiguous tool input",
 		},

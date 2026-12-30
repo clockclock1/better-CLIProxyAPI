@@ -1036,21 +1036,29 @@ func (a *commandCodeOpenAIAccumulator) ingest(event []byte) error {
 			a.Reasoning.WriteString(t)
 		}
 	case "tool-call":
-		args := gjson.GetBytes(event, "input").Raw
+		input := gjson.GetBytes(event, "input")
+		if !input.Exists() || input.Type == gjson.Null {
+			input = gjson.GetBytes(event, "args")
+		}
+		args := input.Raw
 		if args == "" {
 			args = "{}"
-		} else if gjson.GetBytes(event, "input").Type == gjson.String {
-			args = gjson.GetBytes(event, "input").String()
+		} else if input.Type == gjson.String {
+			args = input.String()
 		}
-		callID := gjson.GetBytes(event, "toolCallId").String()
+		callID := commandCodeStreamToolCallID(gjson.ParseBytes(event))
 		if callID == "" {
 			callID = "call_" + uuid.NewString()[:12]
+		}
+		name := gjson.GetBytes(event, "toolName").String()
+		if name == "" {
+			name = gjson.GetBytes(event, "name").String()
 		}
 		a.ToolCalls = append(a.ToolCalls, map[string]any{
 			"id":   callID,
 			"type": "function",
 			"function": map[string]any{
-				"name":      gjson.GetBytes(event, "toolName").String(),
+				"name":      name,
 				"arguments": args,
 			},
 		})

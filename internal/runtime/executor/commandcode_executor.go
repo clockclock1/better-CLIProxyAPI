@@ -32,6 +32,18 @@ var (
 
 const commandCodeStreamKeepAlive = 15 * time.Second
 
+// commandCodeStreamToolCallID reads a tool-call identifier from AI SDK / CLI /
+// gateway stream events. Newer Command Code builds may emit callId while older
+// ones use toolCallId or id.
+func commandCodeStreamToolCallID(event gjson.Result) string {
+	for _, key := range []string{"toolCallId", "id", "callId", "tool_call_id", "toolUseId", "tool_use_id"} {
+		if id := strings.TrimSpace(event.Get(key).String()); id != "" {
+			return id
+		}
+	}
+	return ""
+}
+
 // commandCodeStatusError classifies upstream failures. Account-wide quota and
 // billing refusals become credential-scoped 429s so fill-first / rotation can
 // cool the exhausted Go account and retry a sibling credential in the same round.
@@ -459,6 +471,7 @@ func streamCommandCodeCLI(
 	type toolStreamState struct {
 		index     int
 		id        string
+		name      string
 		arguments strings.Builder
 		announced bool
 		named     bool
@@ -467,32 +480,54 @@ func streamCommandCodeCLI(
 	tools := map[string]*toolStreamState{}
 	toolOrder := []*toolStreamState{}
 	toolFor := func(event gjson.Result) (*toolStreamState, error) {
-		id := event.Get("toolCallId").String()
-		if id == "" {
-			id = event.Get("id").String()
+		id := commandCodeStreamToolCallID(event)
+		toolName := strings.TrimSpace(event.Get("toolName").String())
+		if toolName == "" {
+			toolName = strings.TrimSpace(event.Get("name").String())
 		}
 		if id == "" {
-			// Older gateways omit IDs on input deltas. Only infer an ID when
-			// exactly one unfinished call can own the event.
-			var pending *toolStreamState
+			// Older / alternate gateways omit IDs on input deltas. Prefer a
+			// unique unfinished call, then a unique toolName match, before
+			// failing — parallel starts without IDs used to surface as
+			// "工具输入缺少调用标识" in clients.
+			var pending []*toolStreamState
 			for _, tool := range toolOrder {
-				if tool.completed {
-					continue
+				if tool != nil && !tool.completed {
+					pending = append(pending, tool)
 				}
-				if pending != nil {
-					return nil, fmt.Errorf("commandcode: ambiguous tool input without a call ID")
+			}
+			switch len(pending) {
+			case 0:
+				id = "call_" + uuid.NewString()[:12]
+			case 1:
+				return pending[0], nil
+			default:
+				if toolName != "" {
+					var named *toolStreamState
+					for _, tool := range pending {
+						if !strings.EqualFold(tool.name, toolName) {
+							continue
+						}
+						if named != nil {
+							named = nil
+							break
+						}
+						named = tool
+					}
+					if named != nil {
+						return named, nil
+					}
 				}
-				pending = tool
+				return nil, fmt.Errorf("commandcode: ambiguous tool input without a call ID")
 			}
-			if pending != nil {
-				return pending, nil
-			}
-			id = "call_" + uuid.NewString()[:12]
 		}
 		if tool := tools[id]; tool != nil {
+			if toolName != "" && tool.name == "" {
+				tool.name = toolName
+			}
 			return tool, nil
 		}
-		tool := &toolStreamState{index: len(toolOrder), id: id}
+		tool := &toolStreamState{index: len(toolOrder), id: id, name: toolName}
 		tools[id] = tool
 		toolOrder = append(toolOrder, tool)
 		return tool, nil
@@ -504,6 +539,9 @@ func streamCommandCodeCLI(
 			call["id"] = tool.id
 			call["type"] = "function"
 			tool.announced = true
+		}
+		if name != "" {
+			tool.name = name
 		}
 		if name != "" && !tool.named {
 			function["name"] = name
@@ -587,15 +625,23 @@ func streamCommandCodeCLI(
 					return
 				}
 			case "tool-input-start":
-				tool, errTool := toolFor(gjson.ParseBytes(event))
+				parsed := gjson.ParseBytes(event)
+				tool, errTool := toolFor(parsed)
 				if errTool != nil {
 					failTool(errTool)
 					return
 				}
+				startName := strings.TrimSpace(parsed.Get("toolName").String())
+				if startName == "" {
+					startName = strings.TrimSpace(parsed.Get("name").String())
+				}
+				if startName != "" {
+					tool.name = startName
+				}
 				if tool.completed || tool.announced {
 					continue
 				}
-				if !emitTool(tool, gjson.GetBytes(event, "toolName").String(), "") {
+				if !emitTool(tool, startName, "") {
 					return
 				}
 			case "tool-input-delta":
@@ -604,9 +650,13 @@ func streamCommandCodeCLI(
 					deltaText = gjson.GetBytes(event, "inputTextDelta").String()
 				}
 				if deltaText == "" {
+					deltaText = gjson.GetBytes(event, "argsTextDelta").String()
+				}
+				if deltaText == "" {
 					continue
 				}
-				tool, errTool := toolFor(gjson.ParseBytes(event))
+				parsed := gjson.ParseBytes(event)
+				tool, errTool := toolFor(parsed)
 				if errTool != nil {
 					failTool(errTool)
 					return
@@ -614,7 +664,11 @@ func streamCommandCodeCLI(
 				if tool.completed {
 					continue
 				}
-				if !emitTool(tool, gjson.GetBytes(event, "toolName").String(), deltaText) {
+				deltaName := strings.TrimSpace(parsed.Get("toolName").String())
+				if deltaName == "" {
+					deltaName = strings.TrimSpace(parsed.Get("name").String())
+				}
+				if !emitTool(tool, deltaName, deltaText) {
 					return
 				}
 			case "tool-call":
