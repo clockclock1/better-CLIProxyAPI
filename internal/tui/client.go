@@ -1061,6 +1061,7 @@ var oauthV8Provider = map[string]string{
 	"meta-auth-url":         "meta",
 	"commandcode-auth-url":  "commandcode",
 	"deepai-auth-url":       "deepai",
+	"google-ultra-auth-url": "google-ultra",
 }
 
 // StartOAuthFlow begins an OAuth login for the given provider. It prefers the

@@ -30,4 +30,6 @@ const (
 
 	// Cursor represents the Cursor agent backend provider identifier.
 	Cursor = "cursor"
+	// GoogleUltra represents the Google AI Ultra OAuth provider identifier.
+	GoogleUltra = "google-ultra"
 )

@@ -234,7 +234,7 @@ func normalizeCommandCodeModelInfos(in []*ModelInfo) ([]*ModelInfo, error) {
 			continue
 		}
 		seen[id] = struct{}{}
-		cloned := cloneModelInfo(m)
+		cloned := CloneModelInfo(m)
 		if cloned.Object == "" {
 			cloned.Object = "model"
 		}

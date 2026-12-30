@@ -31,6 +31,7 @@ var oauthProviders = []oauthProvider{
 	{"Meta", "meta-auth-url", "🔵", true},
 	{"Command Code", "commandcode-auth-url", "🟩", false},
 	{"DeepAI", "deepai-auth-url", "🟦", false},
+	{"Google AI Ultra", "google-ultra-auth-url", "🔷", false},
 }
 
 // oauthTabModel handles OAuth login flows.

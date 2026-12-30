@@ -169,7 +169,7 @@ func normalizeDeepAIModelInfos(in []*ModelInfo) ([]*ModelInfo, error) {
 			continue
 		}
 		seen[id] = struct{}{}
-		cloned := cloneModelInfo(m)
+		cloned := CloneModelInfo(m)
 		cloned.ID = id
 		if cloned.Object == "" {
 			cloned.Object = "model"

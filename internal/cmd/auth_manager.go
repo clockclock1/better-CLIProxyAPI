@@ -11,20 +11,5 @@ import (
 // Returns:
 //   - *sdkAuth.Manager: A configured authentication manager instance
 func newAuthManager() *sdkAuth.Manager {
-	store := sdkAuth.GetTokenStore()
-	manager := sdkAuth.NewManager(store,
-		sdkAuth.NewCodexAuthenticator(),
-		sdkAuth.NewClaudeAuthenticator(),
-		sdkAuth.NewAntigravityAuthenticator(),
-		sdkAuth.NewKimiAuthenticator(),
-		sdkAuth.NewKimiAIAuthenticator(),
-		sdkAuth.NewKimiAIDotAuthenticator(),
-		sdkAuth.NewXAIAuthenticator(),
-		sdkAuth.CopilotAuthenticator{},
-		sdkAuth.NewDevinAuthenticator(),
-		sdkAuth.NewMetaAuthenticator(),
-		sdkAuth.NewCommandCodeAuthenticator(),
-		sdkAuth.NewDeepAIAuthenticator(),
-	)
-	return manager
+	return sdkAuth.NewDefaultManager(sdkAuth.GetTokenStore())
 }
